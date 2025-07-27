@@ -1,13 +1,5 @@
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import AppNavigator from '../src/navigation/AppNavigator';
 
 export default function RootLayout() {
-  return (
-    <>
-      <StatusBar style="auto" />
-      <Stack>
-        <Stack.Screen name="index" options={{ title: 'Recipe App' }} />
-      </Stack>
-    </>
-  );
+  return <AppNavigator />;
 }
