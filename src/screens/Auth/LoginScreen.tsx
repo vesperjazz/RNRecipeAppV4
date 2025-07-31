@@ -15,6 +15,7 @@ import {
 import * as yup from 'yup';
 
 import { Button } from '../../components/Button';
+import { RecipeIcon } from '../../components/RecipeIcon';
 import { TextInput } from '../../components/TextInput';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -89,7 +90,6 @@ export const LoginScreen: React.FC = () => {
       marginBottom: 48,
     },
     logo: {
-      fontSize: 48,
       marginBottom: 16,
     },
     title: {
@@ -148,7 +148,9 @@ export const LoginScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.logo}>🍳</Text>
+          <View style={styles.logo}>
+            <RecipeIcon size={80} color={colors.primary} backgroundColor={colors.background} />
+          </View>
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.subtitle}>
             Sign in to access your recipe collection
