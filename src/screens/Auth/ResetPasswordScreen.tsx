@@ -17,6 +17,7 @@ import * as yup from 'yup';
 import { Button } from '../../components/Button';
 import { RecipeIcon } from '../../components/RecipeIcon';
 import { TextInput } from '../../components/TextInput';
+import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { authService } from '../../services/auth';
 
@@ -39,6 +40,7 @@ type ResetPasswordFormData = yup.InferType<typeof resetPasswordSchema>;
 
 export const ResetPasswordScreen: React.FC = () => {
   const { colors } = useTheme();
+  const { logout } = useAuth();
   const router = useRouter();
   const { token } = useLocalSearchParams<{ token: string }>();
   const [isLoading, setIsLoading] = useState(false);
@@ -82,10 +84,59 @@ export const ResetPasswordScreen: React.FC = () => {
     router.replace('/(auth)/login' as any);
   };
 
+  const handleLogout = () => {
+    Alert.alert(
+      'Clear Session',
+      'This will clear any existing session and return you to the login screen. Continue?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Clear Session',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await logout();
+              router.replace('/(auth)/login' as any);
+            } catch (error) {
+              console.error('Error during logout:', error);
+              // Still navigate to login even if logout fails
+              router.replace('/(auth)/login' as any);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: colors.background,
+    },
+    headerBar: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 24,
+      paddingTop: 20,
+      paddingBottom: 16,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    logoutButton: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    logoutText: {
+      color: colors.error,
+      fontSize: 14,
+      fontWeight: '500',
     },
     scrollContent: {
       flexGrow: 1,
@@ -148,6 +199,15 @@ export const ResetPasswordScreen: React.FC = () => {
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
+        <View style={styles.headerBar}>
+          <Text style={styles.headerTitle}>Password Reset</Text>
+          <View style={styles.logoutButton}>
+            <Text style={styles.logoutText} onPress={handleLogout}>
+              Clear Session
+            </Text>
+          </View>
+        </View>
+
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
@@ -185,6 +245,15 @@ export const ResetPasswordScreen: React.FC = () => {
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
+        <View style={styles.headerBar}>
+          <Text style={styles.headerTitle}>Invalid Link</Text>
+          <View style={styles.logoutButton}>
+            <Text style={styles.logoutText} onPress={handleLogout}>
+              Clear Session
+            </Text>
+          </View>
+        </View>
+
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
@@ -215,6 +284,15 @@ export const ResetPasswordScreen: React.FC = () => {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <View style={styles.headerBar}>
+        <Text style={styles.headerTitle}>Set New Password</Text>
+        <View style={styles.logoutButton}>
+          <Text style={styles.logoutText} onPress={handleLogout}>
+            Clear Session
+          </Text>
+        </View>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"

@@ -76,7 +76,7 @@ const getPasswordStrength = (password: string): { strength: string; color: strin
 
 export default function SignupPage() {
   const { colors } = useTheme();
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -121,10 +121,59 @@ export default function SignupPage() {
     router.push('/(auth)/login' as any);
   };
 
+  const handleLogout = () => {
+    Alert.alert(
+      'Clear Session',
+      'This will clear any existing session and return you to the login screen. Continue?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Clear Session',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await logout();
+              router.replace('/(auth)/login' as any);
+            } catch (error) {
+              console.error('Error during logout:', error);
+              // Still navigate to login even if logout fails
+              router.replace('/(auth)/login' as any);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: colors.background,
+    },
+    headerBar: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 24,
+      paddingTop: 20,
+      paddingBottom: 16,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    logoutButton: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    logoutText: {
+      color: colors.error,
+      fontSize: 14,
+      fontWeight: '500',
     },
     scrollContent: {
       flexGrow: 1,
@@ -188,6 +237,15 @@ export default function SignupPage() {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <View style={styles.headerBar}>
+        <Text style={styles.headerTitle}>Create Account</Text>
+        <View style={styles.logoutButton}>
+          <Text style={styles.logoutText} onPress={handleLogout}>
+            Clear Session
+          </Text>
+        </View>
+      </View>
+
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
