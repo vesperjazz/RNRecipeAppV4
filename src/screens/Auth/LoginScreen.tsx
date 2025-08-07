@@ -107,28 +107,6 @@ export const LoginScreen: React.FC = () => {
       flex: 1,
       backgroundColor: colors.background,
     },
-    headerBar: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 24,
-      paddingTop: 20,
-      paddingBottom: 16,
-    },
-    headerTitle: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: colors.text,
-    },
-    logoutButton: {
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-    },
-    logoutText: {
-      color: colors.error,
-      fontSize: 14,
-      fontWeight: '500',
-    },
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',
@@ -158,9 +136,16 @@ export const LoginScreen: React.FC = () => {
     form: {
       marginBottom: 32,
     },
-    forgotPassword: {
-      alignSelf: 'flex-end',
+    forgotPasswordContainer: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 24,
+    },
+    logoutText: {
+      color: colors.error,
+      fontSize: 14,
+      fontWeight: '500',
     },
     forgotPasswordText: {
       color: colors.primary,
@@ -192,15 +177,6 @@ export const LoginScreen: React.FC = () => {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <View style={styles.headerBar}>
-        <Text style={styles.headerTitle}>Sign In</Text>
-        <View style={styles.logoutButton}>
-          <Text style={styles.logoutText} onPress={handleLogout}>
-            Clear Session
-          </Text>
-        </View>
-      </View>
-
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -267,7 +243,10 @@ export const LoginScreen: React.FC = () => {
             )}
           />
 
-          <View style={styles.forgotPassword}>
+          <View style={styles.forgotPasswordContainer}>
+            <Text style={styles.logoutText} onPress={handleLogout}>
+              Clear Session
+            </Text>
             <Text style={styles.forgotPasswordText} onPress={handleForgotPassword}>
               Forgot Password?
             </Text>
