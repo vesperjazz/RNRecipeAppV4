@@ -1,9 +1,5 @@
-import { Text, View } from 'react-native';
+import { ForgotPasswordScreen } from '../../src/screens/Auth/ForgotPasswordScreen';
 
 export default function ForgotPasswordPage() {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Forgot Password Screen - Coming Soon</Text>
-    </View>
-  );
+  return <ForgotPasswordScreen />;
 } 
