@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
     FlatList,
+    RefreshControl,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -21,9 +22,14 @@ export const RecipeListScreen: React.FC = () => {
   const router = useRouter();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMoreData, setHasMoreData] = useState(true);
+  const [totalRecipes, setTotalRecipes] = useState(0);
 
   const styles = StyleSheet.create({
     container: {
@@ -52,28 +58,91 @@ export const RecipeListScreen: React.FC = () => {
       justifyContent: 'center',
       alignItems: 'center',
     },
+    loadingMoreContainer: {
+      paddingVertical: 20,
+      alignItems: 'center',
+    },
+    loadingMoreText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginTop: 8,
+    },
+    emptyContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 32,
+    },
+    emptyIcon: {
+      marginBottom: 16,
+    },
+    emptyTitle: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: colors.text,
+      marginBottom: 8,
+      textAlign: 'center',
+    },
+    emptyText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      lineHeight: 20,
+    },
   });
 
-  useEffect(() => {
-    loadRecipes();
-  }, []);
-
-  const loadRecipes = async () => {
+  const loadRecipes = useCallback(async (isRefreshing = false, page = 1) => {
     try {
-      setLoading(true);
-      const response = await recipeService.getRecipes();
-      setRecipes(response.recipes);
+      if (isRefreshing) {
+        setRefreshing(true);
+      } else if (page === 1) {
+        setLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
+
+      const response = await recipeService.getRecipes(selectedCategory, searchQuery, page, 5);
       
-      // Extract unique categories from recipes
-      const uniqueCategories = Array.from(
-        new Set(response.recipes.map(recipe => recipe.category))
-      );
-      setCategories(uniqueCategories);
+      if (page === 1) {
+        setRecipes(response.recipes);
+        setCurrentPage(1);
+      } else {
+        setRecipes(prev => [...prev, ...response.recipes]);
+        setCurrentPage(page);
+      }
+
+      setTotalRecipes(response.total);
+      setHasMoreData(response.recipes.length > 0 && recipes.length + response.recipes.length < response.total);
+      
+      // Extract unique categories from recipes (only on first load or refresh)
+      if (page === 1) {
+        const allRecipes = isRefreshing ? response.recipes : [...recipes, ...response.recipes];
+        const uniqueCategories = Array.from(
+          new Set(allRecipes.map(recipe => recipe.category))
+        );
+        setCategories(uniqueCategories);
+      }
     } catch (error) {
       console.error('Error loading recipes:', error);
       Alert.alert('Error', 'Failed to load recipes. Please try again.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
+      setLoadingMore(false);
+    }
+  }, [selectedCategory, searchQuery, recipes.length]);
+
+  useEffect(() => {
+    loadRecipes(false, 1);
+  }, [selectedCategory, searchQuery]);
+
+  const handleRefresh = () => {
+    loadRecipes(true, 1);
+  };
+
+  const handleLoadMore = () => {
+    if (!loadingMore && hasMoreData) {
+      loadRecipes(false, currentPage + 1);
     }
   };
 
@@ -105,7 +174,35 @@ export const RecipeListScreen: React.FC = () => {
     />
   );
 
-  if (loading) {
+  const renderLoadingMore = () => {
+    if (!loadingMore) return null;
+    
+    return (
+      <View style={styles.loadingMoreContainer}>
+        <ActivityIndicator size="small" color={colors.primary} />
+        <Text style={styles.loadingMoreText}>Loading more recipes...</Text>
+      </View>
+    );
+  };
+
+  const renderEmptyState = () => (
+    <View style={styles.emptyContainer}>
+      <Ionicons
+        name="restaurant-outline"
+        size={64}
+        color={colors.textSecondary}
+        style={styles.emptyIcon}
+      />
+      <Text style={styles.emptyTitle}>No recipes found</Text>
+      <Text style={styles.emptyText}>
+        {searchQuery || selectedCategory
+          ? 'Try adjusting your search or filter criteria.'
+          : 'Start by adding your first recipe!'}
+      </Text>
+    </View>
+  );
+
+  if (loading && !refreshing) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -139,6 +236,18 @@ export const RecipeListScreen: React.FC = () => {
         renderItem={renderRecipeItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingBottom: 20 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        }
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.1}
+        ListFooterComponent={renderLoadingMore}
+        ListEmptyComponent={renderEmptyState}
         showsVerticalScrollIndicator={false}
       />
     </View>

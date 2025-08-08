@@ -66,7 +66,7 @@
 
    - Fetch `GET /recipes?category&search`
    - Display cards with title, thumbnail, category badge
-   - Pull-to-refresh and infinite scroll or pagination
+   - Pull-to-refresh and infinite scroll
 
 2. **Recipe Detail Screen**
 

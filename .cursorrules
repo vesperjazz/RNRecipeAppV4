@@ -5,6 +5,7 @@ globs: *.js,*.jsx,*.ts,*.tsx
 ---
 - **Cursor Practice**
   - Do not perform git commit without explicit instruction.
+  - Run the tests after every change before declaring the change as ready to review.
 
 - **Code Organization and Structure**
   - **Directory Structure:**
