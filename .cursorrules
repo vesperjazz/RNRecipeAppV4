@@ -3,6 +3,9 @@ https://www.cursorrules.org/article/expo-cursor-mdc-file?utm_source=cursorrules.
 description: This rule provides comprehensive best practices and coding standards for Expo projects, covering code organization, performance, security, testing, and common pitfalls to ensure maintainable and high-quality applications.
 globs: *.js,*.jsx,*.ts,*.tsx
 ---
+- **Cursor Practice**
+  - Do not perform git commit without explicit instruction.
+
 - **Code Organization and Structure**
   - **Directory Structure:**
     - Adopt a feature-based directory structure, grouping related files (components, hooks, styles, tests) within feature folders.
@@ -46,10 +49,7 @@ globs: *.js,*.jsx,*.ts,*.tsx
       
       // src/components/Button/index.ts
       export { default as Button } from './Button';
-
-  - **Best Practice**
-    - Components should be shared as much as possible, e.g. Buttons, TextBoxes, etc. should have consistent style and behaviour.
-             
+           
   - **Component Architecture:**
     - Favor functional components with hooks for managing state and side effects.
     - Separate concerns by creating presentational (UI) and container (logic) components.
@@ -79,6 +79,8 @@ globs: *.js,*.jsx,*.ts,*.tsx
     - Implement try-catch blocks to handle potential errors.
     - Use error boundary components to catch errors during rendering.
     - Log errors using a centralized logging service (e.g., Sentry).
+  - **Best Practice**
+    - Components should be shared as much as possible, e.g. Buttons, TextBoxes, etc. should have consistent style and behaviour.
 
 - **Performance Considerations**
   - **Optimization Techniques:**
