@@ -50,9 +50,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (storedToken && storedUser) {
         setToken(storedToken);
         setUser(JSON.parse(storedUser));
+      } else {
+        // Bypass authentication for development
+        const mockUser: User = {
+          id: 'dev-user-1',
+          full_name: 'Developer User',
+          email: 'dev@example.com',
+          theme_preference: 'light',
+        };
+        const mockToken = 'dev-token-123';
+        
+        setUser(mockUser);
+        setToken(mockToken);
       }
     } catch (error) {
       console.error('Error loading stored auth:', error);
+      // Bypass authentication for development even on error
+      const mockUser: User = {
+        id: 'dev-user-1',
+        full_name: 'Developer User',
+        email: 'dev@example.com',
+        theme_preference: 'light',
+      };
+      const mockToken = 'dev-token-123';
+      
+      setUser(mockUser);
+      setToken(mockToken);
     } finally {
       setIsLoading(false);
     }

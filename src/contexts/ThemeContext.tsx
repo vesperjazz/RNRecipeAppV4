@@ -18,6 +18,8 @@ export interface ThemeColors {
   card: string;
   inputBackground: string;
   placeholder: string;
+  onPrimary: string;
+  shadow: string;
 }
 
 interface ThemeContextType {
@@ -41,6 +43,8 @@ const lightColors: ThemeColors = {
   card: '#FFFFFF',
   inputBackground: '#F8F9FA',
   placeholder: '#ADB5BD',
+  onPrimary: '#FFFFFF',
+  shadow: 'rgba(0, 0, 0, 0.1)',
 };
 
 const darkColors: ThemeColors = {
@@ -57,6 +61,8 @@ const darkColors: ThemeColors = {
   card: '#1E1E1E',
   inputBackground: '#2D2D2D',
   placeholder: '#6C757D',
+  onPrimary: '#FFFFFF',
+  shadow: 'rgba(0, 0, 0, 0.1)',
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
