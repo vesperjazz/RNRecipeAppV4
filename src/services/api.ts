@@ -54,7 +54,7 @@ export class RecipeService {
         title: 'Spaghetti Carbonara',
         description: 'A classic Italian pasta dish with eggs, cheese, and pancetta',
         category: 'Italian',
-        photo_url: 'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=400',
+        photo_url: 'https://images.unsplash.com/photo-1588013273468-315fd88ea34c?w=400',
         ingredients: [
           { id: '1', name: 'Spaghetti', quantity: '400', unit: 'g' },
           { id: '2', name: 'Eggs', quantity: '4', unit: 'large' },
@@ -259,7 +259,7 @@ export class RecipeService {
         title: 'Spaghetti Carbonara',
         description: 'A classic Italian pasta dish with eggs, cheese, and pancetta',
         category: 'Italian',
-        photo_url: 'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=400',
+        photo_url: 'https://images.unsplash.com/photo-1588013273468-315fd88ea34c?w=400',
         ingredients: [
           { id: '1', name: 'Spaghetti', quantity: '400', unit: 'g' },
           { id: '2', name: 'Eggs', quantity: '4', unit: 'large' },
@@ -281,6 +281,37 @@ export class RecipeService {
     await new Promise(resolve => setTimeout(resolve, 300));
 
     return mockRecipes.find(recipe => recipe.id === id) || null;
+  }
+  
+  async createRecipe(recipeData: Omit<Recipe, 'id' | 'created_at' | 'is_favorite'>): Promise<Recipe> {
+    // Mock implementation for development
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    const newRecipe: Recipe = {
+      ...recipeData,
+      id: Math.random().toString(36).substr(2, 9),
+      created_at: new Date().toISOString(),
+      is_favorite: false,
+    };
+    
+    return newRecipe;
+  }
+  
+  async updateRecipe(id: string, recipeData: Partial<Omit<Recipe, 'id' | 'created_at' | 'is_favorite'>>): Promise<Recipe> {
+    // Mock implementation for development
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    const existingRecipe = await this.getRecipeById(id);
+    if (!existingRecipe) {
+      throw new Error('Recipe not found');
+    }
+    
+    const updatedRecipe: Recipe = {
+      ...existingRecipe,
+      ...recipeData,
+    };
+    
+    return updatedRecipe;
   }
 }
 

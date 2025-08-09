@@ -250,8 +250,7 @@ export const RecipeDetailScreen: React.FC = () => {
 
   const handleEdit = () => {
     if (!recipe) return;
-    Alert.alert('Edit Recipe', `Opening edit form for ${recipe.title}`);
-    // TODO: Navigate to edit recipe screen
+    router.push(`/add-recipe?id=${recipe.id}` as any);
   };
 
   const handleDelete = () => {

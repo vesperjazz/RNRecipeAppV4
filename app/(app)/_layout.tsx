@@ -22,6 +22,7 @@ export default function AppLayout() {
         options={{ 
           title: 'Recipe Detail',
           presentation: 'card',
+          headerShown: false,
         }} 
       />
       <Stack.Screen 

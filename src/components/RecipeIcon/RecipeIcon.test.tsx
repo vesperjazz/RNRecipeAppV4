@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react-native';
 import React from 'react';
+import { render } from '../../utils/test-utils';
 
 import { RecipeIcon } from './RecipeIcon';
 
