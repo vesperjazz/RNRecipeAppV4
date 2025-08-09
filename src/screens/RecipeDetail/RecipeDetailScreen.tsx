@@ -11,6 +11,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Recipe, recipeService } from '../../services/api';
 
@@ -21,6 +22,7 @@ export const RecipeDetailScreen: React.FC = () => {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const insets = useSafeAreaInsets();
 
   const styles = StyleSheet.create({
     container: {
@@ -291,106 +293,113 @@ export const RecipeDetailScreen: React.FC = () => {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={[styles.loadingContainer, { paddingTop: insets.top }]}>
+          <Text style={{ color: colors.text, fontSize: 18 }}>Loading recipe...</Text>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
       </View>
     );
   }
 
   if (!recipe) {
     return (
-      <View style={styles.errorContainer}>
-        <Ionicons
-          name="alert-circle-outline"
-          size={64}
-          color={colors.textSecondary}
-        />
-        <Text style={styles.errorTitle}>Recipe Not Found</Text>
-        <Text style={styles.errorText}>
-          The recipe you're looking for doesn't exist or has been removed.
-        </Text>
-        <TouchableOpacity style={styles.retryButton} onPress={handleBack}>
-          <Text style={styles.retryButtonText}>Go Back</Text>
-        </TouchableOpacity>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={[styles.errorContainer, { paddingTop: insets.top }]}>
+          <Ionicons
+            name="alert-circle-outline"
+            size={64}
+            color={colors.textSecondary}
+          />
+          <Text style={styles.errorTitle}>Recipe Not Found</Text>
+          <Text style={styles.errorText}>
+            The recipe you&apos;re looking for doesn&apos;t exist or has been removed.
+          </Text>
+          <TouchableOpacity style={styles.retryButton} onPress={handleBack}>
+            <Text style={styles.retryButtonText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.imageContainer}>
-        <Image source={{ uri: recipe.photo_url }} style={styles.image} />
-        <View style={styles.imageOverlay} />
-        
-        <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <Ionicons name="arrow-back" size={24} color="white" />
-        </TouchableOpacity>
-        
-        <TouchableOpacity style={styles.favoriteButton} onPress={handleFavoriteToggle}>
-          <Ionicons 
-            name={recipe.is_favorite ? "heart" : "heart-outline"} 
-            size={24} 
-            color={recipe.is_favorite ? "#ff4757" : "white"} 
-          />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <Text style={styles.title}>{recipe.title}</Text>
-          <Text style={styles.description}>{recipe.description}</Text>
-          <View style={styles.categoryBadge}>
-            <Text style={styles.categoryText}>{recipe.category}</Text>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={[styles.container, { paddingTop: insets.top }]}>
+          <View style={styles.imageContainer}>
+            <Image source={{ uri: recipe.photo_url }} style={styles.image} />
+            <View style={styles.imageOverlay} />
+            
+            <TouchableOpacity style={styles.backButton} onPress={handleBack}>
+              <Ionicons name="arrow-back" size={24} color="white" />
+            </TouchableOpacity>
+            
+            <TouchableOpacity style={styles.favoriteButton} onPress={handleFavoriteToggle}>
+              <Ionicons 
+                name={recipe.is_favorite ? "heart" : "heart-outline"} 
+                size={24} 
+                color={recipe.is_favorite ? "#ff4757" : "white"} 
+              />
+            </TouchableOpacity>
           </View>
-        </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Ingredients</Text>
-          {recipe.ingredients.map((ingredient) => (
-            <View key={ingredient.id} style={styles.ingredientItem}>
-              <Text style={styles.ingredientQuantity}>
-                {ingredient.quantity} {ingredient.unit}
-              </Text>
-              <Text style={styles.ingredientName}>{ingredient.name}</Text>
+          <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+            <View style={styles.header}>
+              <Text style={styles.title}>{recipe.title}</Text>
+              <Text style={styles.description}>{recipe.description}</Text>
+              <View style={styles.categoryBadge}>
+                <Text style={styles.categoryText}>{recipe.category}</Text>
+              </View>
             </View>
-          ))}
-        </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Instructions</Text>
-          {recipe.steps.map((step) => (
-            <View key={step.id} style={styles.stepItem}>
-              <Text style={styles.stepNumber}>{step.step_number}</Text>
-              <Text style={styles.stepText}>{step.instruction_text}</Text>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Ingredients</Text>
+              {recipe.ingredients.map((ingredient) => (
+                <View key={ingredient.id} style={styles.ingredientItem}>
+                  <Text style={styles.ingredientQuantity}>
+                    {ingredient.quantity} {ingredient.unit}
+                  </Text>
+                  <Text style={styles.ingredientName}>{ingredient.name}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
 
-        <View style={styles.actionsContainer}>
-          <TouchableOpacity 
-            style={[styles.actionButton, styles.editButton]} 
-            onPress={handleEdit}
-          >
-            <Ionicons name="create-outline" size={20} color={colors.onPrimary} />
-            <Text style={styles.actionButtonText}>Edit</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            style={[styles.actionButton, styles.deleteButton]} 
-            onPress={handleDelete}
-            disabled={deleting}
-          >
-            {deleting ? (
-              <ActivityIndicator size="small" color={colors.onPrimary} />
-            ) : (
-              <Ionicons name="trash-outline" size={20} color={colors.onPrimary} />
-            )}
-            <Text style={styles.actionButtonText}>
-              {deleting ? 'Deleting...' : 'Delete'}
-            </Text>
-          </TouchableOpacity>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Instructions</Text>
+              {recipe.steps.map((step) => (
+                <View key={step.id} style={styles.stepItem}>
+                  <Text style={styles.stepNumber}>{step.step_number}</Text>
+                  <Text style={styles.stepText}>{step.instruction_text}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.actionsContainer}>
+              <TouchableOpacity 
+                style={[styles.actionButton, styles.editButton]} 
+                onPress={handleEdit}
+              >
+                <Ionicons name="create-outline" size={20} color={colors.onPrimary} />
+                <Text style={styles.actionButtonText}>Edit</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={[styles.actionButton, styles.deleteButton]} 
+                onPress={handleDelete}
+                disabled={deleting}
+              >
+                {deleting ? (
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
+                ) : (
+                  <Ionicons name="trash-outline" size={20} color={colors.onPrimary} />
+                )}
+                <Text style={styles.actionButtonText}>
+                  {deleting ? 'Deleting...' : 'Delete'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
         </View>
-      </ScrollView>
-    </View>
+      </View>
   );
 };
