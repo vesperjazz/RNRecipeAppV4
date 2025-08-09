@@ -147,7 +147,7 @@ export const RecipeListScreen: React.FC = () => {
   };
 
   const handleRecipePress = (recipe: Recipe) => {
-    Alert.alert('Recipe Detail', `Opening ${recipe.title}`);
+    router.push(`/recipe-detail?id=${recipe.id}`);
   };
 
   const handleFavoritePress = (recipe: Recipe) => {
