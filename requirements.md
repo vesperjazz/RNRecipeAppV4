@@ -128,7 +128,8 @@ Define the JSON shapes the UI expects from each endpoint.
     { "id": "<uuid>", "step_number": 1, "instruction_text": "..." }
   ],
   "is_favorite": boolean,
-  "created_at": "<ISO timestamp>"
+  "created_at": "<ISO timestamp>",
+  "createdByUserId": "<uuid>"
 }
 ```
 
